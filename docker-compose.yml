@@ -1,0 +1,67 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: adventure_book_mongodb
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_DATABASE: adventure_book
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-changeme}
+      MONGO_APP_USER: ${MONGO_APP_USER:-adventurebookuser}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:-adventurebookpass}
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongodb-init:/docker-entrypoint-initdb.d
+    networks:
+      - adventure_book_network
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: adventure_book_server
+    restart: unless-stopped
+    ports:
+      - "8002:8000"
+    environment:
+      - NODE_ENV=development
+      - DB_HOST=mongodb
+      - DB_NAME=adventure_book
+      - DB_PORT=27017
+      - MONGO_APP_USER=${MONGO_APP_USER:-adventurebookuser}
+      - MONGO_APP_PASSWORD=${MONGO_APP_PASSWORD:-adventurebookpass}
+      - JWT_SECRET=${JWT_SECRET}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    depends_on:
+      - mongodb
+    networks:
+      - adventure_book_network
+    command: node server.js
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: adventure_book_client
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    networks:
+      - adventure_book_network
+    command: npm start
+
+volumes:
+  mongodb_data:
+    driver: local
+
+networks:
+  adventure_book_network:
+    driver: bridge
