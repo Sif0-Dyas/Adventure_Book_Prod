@@ -1,13 +1,21 @@
 #!/usr/bin/env node
 /**
  * Reset all user passwords to "Password1!" for testing
- * Usage: node reset-test-passwords.js
+ * Usage: MONGO_URI=mongodb://... node reset-test-passwords.js
  */
 
 const mongoose = require('mongoose');
 
-// MongoDB connection details from .env
-const MONGO_URI = 'mongodb://adventure_bookuser:c283f73d9d2ea8e67ead7bd9bc366d28543f04ad9813955451cbf05f5116603c@localhost:27018/adventure_book?authSource=adventure_book';
+// MongoDB connection details from the environment (never hardcode credentials here)
+const MONGO_URI = process.env.MONGO_URI ||
+  (process.env.MONGO_APP_USER && process.env.MONGO_APP_PASSWORD
+    ? `mongodb://${process.env.MONGO_APP_USER}:${process.env.MONGO_APP_PASSWORD}@${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || '27018'}/${process.env.DB_NAME || 'adventure_book'}?authSource=${process.env.DB_NAME || 'adventure_book'}`
+    : null);
+
+if (!MONGO_URI) {
+  console.error('Set MONGO_URI (or MONGO_APP_USER/MONGO_APP_PASSWORD) before running this script.');
+  process.exit(1);
+}
 
 // Bcrypt hash for "Password1!" (10 salt rounds)
 const TEST_PASSWORD_HASH = '$2a$10$m43KLnsL2auaYz.ZA42.E.ES35Fea/addRZ0wjNYtHRd8bkB1XBEO';

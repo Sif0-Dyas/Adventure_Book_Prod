@@ -338,7 +338,7 @@ db.createUser({
 
 3. **Connection String**
 ```
-mongodb+srv://gamemaster:secure_password@cluster0.xxxxx.mongodb.net/adventure_book?retryWrites=true&w=majority
+mongodb+srv://<username>:<password>@<cluster>.mongodb.net/adventure_book?retryWrites=true&w=majority
 ```
 
 ### Self-Hosted MongoDB
@@ -391,7 +391,7 @@ security:
 # Required
 NODE_ENV=production
 PORT=8002
-MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/adventure_book
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/adventure_book
 JWT_SECRET=your_super_secure_jwt_secret_minimum_32_characters
 
 # Optional
